@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexoria Grand - Premium Hotel Room Booking System</title>
+    <meta name="description" content="State-of-the-art hotel room reservation management system, featuring dynamic tariff calculations, availability checking, and visual reporting.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Dynamic Login Portal -->
+    <div id="login-portal" class="login-container">
+        <div class="login-overlay"></div>
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="login-logo-box">N</div>
+                <div class="login-logo-title">Nexoria Grand Reservation Desk</div>
+            </div>
+            
+            <div class="role-selector">
+                <div class="role-tab active" id="tab-signin" onclick="UI.toggleLoginTab('signin')">Sign In</div>
+                <div class="role-tab" id="tab-signup" onclick="UI.toggleLoginTab('signup')">Sign Up</div>
+                <div class="role-tab" id="tab-admin" onclick="UI.toggleLoginTab('admin')">Staff Access</div>
+            </div>
+
+            <!-- Customer Sign In Form -->
+            <form id="customer-login-form">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" class="form-control" placeholder="e.g. john" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="demo-credentials-box" style="margin-bottom: 20px;">
+                    💡 Default Demo Customer: <span>john</span> / <span>password</span>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+
+            <!-- Customer Sign Up Form -->
+            <form id="customer-signup-form" style="display: none;">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="signup-guest-name">Your Full Name</label>
+                    <input type="text" id="signup-guest-name" class="form-control" placeholder="e.g. John Doe" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" class="form-control" placeholder="e.g. john@example.com" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="signup-username">Desired Username</label>
+                    <input type="text" id="signup-username" class="form-control" placeholder="e.g. john" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" class="form-control" placeholder="Create password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+
+            <!-- Admin Staff Login Form -->
+            <form id="admin-login-form" style="display: none;">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="login-admin-user">Staff Username</label>
+                    <input type="text" id="login-admin-user" class="form-control" placeholder="admin" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="login-admin-pass">Staff Password</label>
+                    <input type="password" id="login-admin-pass" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="demo-credentials-box" style="margin-bottom: 20px;">
+                    💡 Admin Credentials: <span>admin</span> / <span>admin</span>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Authorize Session</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Container (Hidden by default until logged in) -->
+    <div id="app-container" class="app-container hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <div class="brand-logo">N</div>
+                <div class="brand-name">NEXORIA GRAND</div>
+            </div>
+            
+            <nav class="nav-menu">
+                <li class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                    <!-- Dashboard Icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"></rect>
+                        <rect x="14" y="3" width="7" height="5"></rect>
+                        <rect x="14" y="12" width="7" height="9"></rect>
+                        <rect x="3" y="16" width="7" height="5"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-view="rooms" id="nav-rooms">
+                    <!-- Room / Bed Icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 4v16M22 4v16M2 8h20M2 14h20M6 8v6M18 8v6"></path>
+                    </svg>
+                    <span>Room Inventory</span>
+                </li>
+                <li class="nav-item" data-view="booking" id="nav-booking">
+                    <!-- Calendar / Book Icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Customer Desk</span>
+                </li>
+                
+                <!-- Support Info under Customer Desk Menu Item -->
+                <div id="sidebar-support-info" style="padding: 15px 20px; margin: 10px 10px 0 10px; border-top: 1px dashed var(--card-border); color: var(--text-secondary); font-size: 0.78rem;">
+                    <div style="margin-bottom: 12px;">
+                        <span style="font-size: 0.72rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Contact Information</span>
+                        <span style="font-weight: 500; color: var(--text-primary); display: block; margin-top: 2px;">📞 +91 98765 43210</span>
+                        <span style="font-size: 0.68rem; color: var(--text-muted); display: block;">Available 24/7 (Front Desk)</span>
+                    </div>
+                    
+                    <div style="margin-bottom: 12px;">
+                        <span style="font-size: 0.72rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Support Email</span>
+                        <a href="mailto:support@grandhorizon.com" style="color: var(--accent-blue); text-decoration: none; font-weight: 500; display: block; margin-top: 2px;">✉️ support@grandhorizon.com</a>
+                    </div>
+                    
+                    <div>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">About Nexoria Grand</span>
+                        <p style="color: var(--text-secondary); line-height: 1.4; margin: 4px 0 0 0; font-size: 0.75rem;">
+                            A premium luxury hotel offering state-of-the-art accommodations, hospitality, and support desk services.
+                        </p>
+                    </div>
+                </div>
+                <li class="nav-item" data-view="account" id="nav-account">
+                    <!-- User Icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>My Account</span>
+                </li>
+                <li class="nav-item" data-view="reports" id="nav-reports">
+                    <!-- Chart / Report Icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Reports & Analytics</span>
+                </li>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-badge">
+                    <div class="avatar" id="sidebar-avatar">A</div>
+                    <div class="user-info">
+                        <div class="name" id="sidebar-user-name">Administrator</div>
+                        <div class="role" id="sidebar-user-role">Staff Account</div>
+                    </div>
+                    <div class="logout-btn-sidebar" onclick="UI.logout()" title="Logout Session">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view-section active-view">
+                <header>
+                    <div class="header-title">
+                        <h1>Staff Operational Dashboard</h1>
+                        <p>Operational gauges and check-in schedules</p>
+                    </div>
+                </header>
+                
+                <!-- Stats Indicators -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <div class="value" id="stat-total-rooms">0</div>
+                            <div class="label">Operating Rooms</div>
+                        </div>
+                        <div class="stat-icon cyan">R</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <div class="value" id="stat-active-bkgs">0</div>
+                            <div class="label">Active Bookings</div>
+                        </div>
+                        <div class="stat-icon green">B</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <div class="value" id="stat-occupied">0</div>
+                            <div class="label">Occupied Rooms</div>
+                        </div>
+                        <div class="stat-icon yellow">O</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-details">
+                            <div class="value" id="stat-revenue">₹0</div>
+                            <div class="label">Total Revenue</div>
+                        </div>
+                        <div class="stat-icon magenta">₹</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-row">
+                    <!-- Current Booking Activity Logs -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Recent Reservations</h2>
+                                <p>Operational list of guest reservations</p>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Guest Name</th>
+                                        <th>Room</th>
+                                        <th>Dates</th>
+                                        <th>Guests</th>
+                                        <th>Tariff</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bookings-tbody">
+                                    <!-- Dynamic rows from app.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Daily Activity Agenda -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Operations Agenda</h2>
+                                <p>Today's activity check</p>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label style="font-size:0.8rem; color:var(--text-secondary); display:block; margin-bottom:8px;">Select Calendar Date:</label>
+                            <input type="date" class="form-control" id="report-daily-date" style="width:100%;" onchange="UI.renderReports()">
+                        </div>
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="font-size:0.92rem; margin-bottom:10px;" class="text-cyan">Check-ins</h3>
+                            <div id="report-checkins-list" class="agenda-list">
+                                <!-- filled via app.js -->
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="font-size:0.92rem; margin-bottom:10px;" class="text-yellow">Check-outs</h3>
+                            <div id="report-checkouts-list" class="agenda-list">
+                                <!-- filled via app.js -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Room Inventory View -->
+            <section id="rooms-view" class="view-section" style="display: none;">
+                <header>
+                    <div class="header-title">
+                        <h1>Hotel Inventory Setup</h1>
+                        <p>Configure room directories and set base tariffs</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-row" style="grid-template-columns: 1fr 2fr;">
+                    <!-- Forms Column (Add Room / Add Category) -->
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        
+                        <!-- Add Room Category Panel -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h2>Add Category</h2>
+                            </div>
+                            <form id="add-category-form">
+                                <div class="form-grid" style="grid-template-columns: 1fr;">
+                                    <div class="form-group">
+                                        <label for="cat-name">Category Name</label>
+                                        <input type="text" id="cat-name" class="form-control" placeholder="e.g. Executive Suite" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cat-tariff">Base Tariff (₹ / night)</label>
+                                        <input type="number" id="cat-tariff" class="form-control" placeholder="3000" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="cat-max-occ">Maximum Occupancy</label>
+                                        <input type="number" id="cat-max-occ" class="form-control" placeholder="3" min="1" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width:100%">Create Category</button>
+                            </form>
+                        </div>
+
+                        <!-- Add Room Panel -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h2>Add Room</h2>
+                            </div>
+                            <form id="add-room-form">
+                                <div class="form-grid" style="grid-template-columns: 1fr;">
+                                    <div class="form-group">
+                                        <label for="room-number-input">Room Number</label>
+                                        <input type="text" id="room-number-input" class="form-control" placeholder="e.g. 104" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="room-category-select">Category</label>
+                                        <select id="room-category-select" class="form-control" required>
+                                            <!-- populated via app.js -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="room-price-override">Price Override (Optional)</label>
+                                        <input type="number" id="room-price-override" class="form-control" placeholder="Leave blank to inherit Base Price" min="0">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width:100%">Register Room</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Room Directory Listing -->
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        
+                        <!-- Categories Table -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h2>Registered Categories</h2>
+                            </div>
+                            <div class="table-container">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Base Tariff</th>
+                                            <th>Max Occupants</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-categories-tbody">
+                                        <!-- filled dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Room Cards Grid -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h2>Active Room Directory</h2>
+                            </div>
+                            <div class="admin-rooms-grid" id="admin-rooms-grid">
+                                <!-- filled dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customer Desk Booking View (Booking.com style) -->
+            <section id="booking-view" class="view-section" style="display: none;">
+                
+                <!-- Horizontal Search Bar (Booking.com Header style) -->
+                <div class="search-banner-container">
+                    <h2>Find Room Vacancies</h2>
+                    <form id="check-avail-form">
+                        <div class="search-row">
+                            <div class="search-field">
+                                <label for="filter-check-in">Check-in Date</label>
+                                <input type="date" id="filter-check-in" class="form-control" required>
+                            </div>
+                            <div class="search-field">
+                                <label for="filter-check-out">Check-out Date</label>
+                                <input type="date" id="filter-check-out" class="form-control" required>
+                            </div>
+                            <div class="search-field">
+                                <label for="filter-guests">Guests</label>
+                                <input type="number" id="filter-guests" class="form-control" min="1" max="5" value="2" required>
+                            </div>
+                            <div style="display: flex; align-items: flex-end;">
+                                <button type="submit" class="btn btn-primary" style="background:#ffb700; color:var(--header-blue); padding:12px 30px; font-weight:700;">Search</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Side-by-Side Filters & Vacancies Grid -->
+                <div class="customer-layout">
+                    <!-- Filters Sidebar -->
+                    <aside class="filter-sidebar">
+                        <h3>Filter by:</h3>
+                        
+                        <!-- Room Category Filter -->
+                        <div class="filter-section">
+                            <h4>Room Type</h4>
+                            <label class="filter-option">
+                                <input type="checkbox" id="filter-cat-std" class="sidebar-checkbox-filter" checked>
+                                <span>Standard Rooms</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" id="filter-cat-dlx" class="sidebar-checkbox-filter" checked>
+                                <span>Deluxe Rooms</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" id="filter-cat-ste" class="sidebar-checkbox-filter" checked>
+                                <span>Luxury Suites</span>
+                            </label>
+                        </div>
+
+                        <!-- Price Limit Slider -->
+                        <div class="filter-section" style="margin-top: 25px;">
+                            <h4>Max Price per Night</h4>
+                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-secondary); margin-bottom:5px;">
+                                <span>₹1,500</span>
+                                <span>₹10,000+</span>
+                            </div>
+                            <input type="range" id="filter-price" class="sidebar-checkbox-filter" min="1500" max="10000" step="500" value="10000" style="width:100%; cursor:pointer;">
+                            <div style="text-align:center; font-size:0.8rem; font-weight:600; margin-top:8px;" class="text-cyan">
+                                Limit: ≤ ₹<span id="price-val-indicator">10,000</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Vacancies Cards Container -->
+                    <div style="display:flex; flex-direction:column; gap:20px;">
+                        <h2 style="font-size:1.25rem; font-weight:700; color:var(--header-blue);">Vacant Accommodations Found</h2>
+                        <div class="results-list-container" id="available-rooms-grid">
+                            <!-- filled dynamically via app.js -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Account / Profile View -->
+            <section id="account-view" class="view-section" style="display: none;">
+                <header>
+                    <div class="header-title">
+                        <h1>My Account Profile</h1>
+                        <p>Manage your account profile and view reservation details</p>
+                    </div>
+                </header>
+
+                <!-- Profile Info Panel -->
+                <div class="panel" style="margin-bottom: 25px;">
+                    <div class="panel-header">
+                        <h2>Account Details</h2>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 10px 0;">
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase;">Full Name</span>
+                            <span id="account-profile-name" style="font-size: 1.05rem; color: var(--text-primary); font-weight: 600;">--</span>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase;">Username</span>
+                            <span id="account-profile-username" style="font-size: 1.05rem; color: var(--text-primary); font-weight: 500;">--</span>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase;">Email Address</span>
+                            <span id="account-profile-email" style="font-size: 1.05rem; color: var(--text-primary); font-weight: 500;">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Reservations Panel for Customers -->
+                <div class="panel" id="customer-bookings-panel" style="margin-top: 35px; display: none;">
+                    <div class="panel-header">
+                        <h2>My Reservations</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Room</th>
+                                    <th>Check-In Date</th>
+                                    <th>Check-Out Date</th>
+                                    <th>Occupants</th>
+                                    <th>Total Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customer-bookings-tbody">
+                                <!-- filled dynamically via app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports & Analytics View -->
+            <section id="reports-view" class="view-section" style="display: none;">
+                <header>
+                    <div class="header-title">
+                        <h1>Financial Reports & Analytics</h1>
+                        <p>Evaluate realized revenue, lost cancellation fees, and system pricing limits</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-row" style="grid-template-columns: 1fr 1fr;">
+                    
+                    <!-- Financial Statistics Panel -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Revenue Performance Metrics</h2>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 20px; padding: 10px 0;">
+                            <div class="flex-between" style="border-bottom:1px solid var(--card-border); padding-bottom:15px;">
+                                <div>
+                                    <h3 style="font-size:1rem; font-weight:600;">Realized Revenue</h3>
+                                    <p class="text-muted" style="font-size:0.8rem">Earned from all confirmed active bookings</p>
+                                </div>
+                                <span class="font-bold text-green" style="font-size:1.6rem" id="report-realized-rev">₹0</span>
+                            </div>
+                            
+                            <div class="flex-between" style="border-bottom:1px solid var(--card-border); padding-bottom:15px;">
+                                <div>
+                                    <h3 style="font-size:1rem; font-weight:600;">Lost Revenue</h3>
+                                    <p class="text-muted" style="font-size:0.8rem">Sum of all cancelled reservation tariffs</p>
+                                </div>
+                                <span class="font-bold text-red" style="font-size:1.6rem" id="report-lost-rev">₹0</span>
+                            </div>
+
+                            <div class="flex-between" style="border-bottom:1px solid var(--card-border); padding-bottom:15px;">
+                                <div>
+                                    <h3 style="font-size:1rem; font-weight:600;">Active Bookings Count</h3>
+                                    <p class="text-muted" style="font-size:0.8rem">Total active reservations in system</p>
+                                </div>
+                                <span class="font-bold text-cyan" style="font-size:1.6rem" id="report-active-count">0</span>
+                            </div>
+
+                            <div class="flex-between">
+                                <div>
+                                    <h3 style="font-size:1rem; font-weight:600;">Cancelled Bookings Count</h3>
+                                    <p class="text-muted" style="font-size:0.8rem">Total bookings cancelled by guests</p>
+                                </div>
+                                <span class="font-bold text-yellow" style="font-size:1.6rem" id="report-cancelled-count">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Room Operational Checklist Details -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Pricing Policy Reference</h2>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table" style="font-size:0.85rem">
+                                <thead>
+                                    <tr>
+                                        <th>Stat Item</th>
+                                        <th>Rule Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="font-bold text-cyan">Standard Capacity rules</td>
+                                        <td>Standard capacity is 2 occupants. Extra guests are charged ₹1000 per extra guest per stay.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-bold text-cyan">Peak Months rules</td>
+                                        <td>Flat ₹500 seasonal surcharge is applied to stays in December, June, or July.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-bold text-cyan">Weekend rules</td>
+                                        <td>Flat ₹500 seasonal surcharge is added if stay includes a Friday or Saturday night stay.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-bold text-cyan">Validation constraints</td>
+                                        <td>Overlapping bookings, maximum occupancy checks, and check-in date rules are verified automatically.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Booking Confirmation Modal -->
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Reservation Details</h3>
+                <button class="modal-close-btn" onclick="UI.closeBookingModal()">&times;</button>
+            </div>
+            
+            <form id="modal-booking-form">
+                <div style="font-size:0.88rem; display:flex; flex-direction:column; gap:10px; margin-bottom:20px; padding:12px; background:#f8f9fa; border:1px solid #dee2e6; border-radius:8px;">
+                    <div class="flex-between">
+                        <span class="text-secondary">Selected Room:</span>
+                        <span class="font-bold text-cyan">Room <span id="modal-room-number">--</span> (<span id="modal-room-category">--</span>)</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-secondary">Check-in:</span>
+                        <span id="modal-check-in" class="font-bold">--</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-secondary">Check-out:</span>
+                        <span id="modal-check-out" class="font-bold">--</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-secondary">Occupants:</span>
+                        <span class="font-bold"><span id="modal-guests-count">--</span> Guest(s)</span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="modal-guest-name">Guest Registration Name</label>
+                    <input type="text" id="modal-guest-name" class="form-control" placeholder="Guest Name" required>
+                </div>
+
+                <!-- Detailed Quote -->
+                <div class="quote-card" style="margin-bottom: 25px;">
+                    <h4 style="font-size:0.85rem; color:var(--accent-green); margin-bottom:8px;">Estimated Tariff Surcharge Breakdown:</h4>
+                    <div class="quote-line">
+                        <span>Duration:</span>
+                        <span id="m-nights" class="font-bold">--</span>
+                    </div>
+                    <div class="quote-line">
+                        <span>Base Price stay total:</span>
+                        <span id="m-base-total">--</span>
+                    </div>
+                    <div class="quote-line">
+                        <span>Seasonal Surcharges:</span>
+                        <span id="m-seasonal">--</span>
+                    </div>
+                    <div class="quote-line">
+                        <span>Occupancy Surcharges:</span>
+                        <span id="m-extra">--</span>
+                    </div>
+                    <div class="quote-total">
+                        <span>Grand Surcharge Tariff:</span>
+                        <span id="m-total">--</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn btn-secondary" onclick="UI.closeBookingModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background:#008009;">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Overlay -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        // Update Price Range Indicator live
+        document.getElementById("filter-price").addEventListener("input", function(e) {
+            document.getElementById("price-val-indicator").innerText = parseFloat(e.target.value).toLocaleString('en-IN');
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
